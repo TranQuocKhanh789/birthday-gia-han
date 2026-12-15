@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chúc Mừng Sinh Nhật Gia Hân (Hân Béo)! 🎂</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Màn hình mở quà ban đầu */
+        #intro-screen {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 240, 245, 0.96);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            text-align: center;
+            padding: 20px;
+        }
+        #intro-screen h2 {
+            color: #ff477e;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+        #intro-screen p {
+            color: #800f2f;
+            margin-bottom: 25px;
+            font-size: 1rem;
+        }
+        .btn-open {
+            background: #ff477e;
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 71, 126, 0.4);
+            animation: bounce 1.5s infinite;
+        }
+
+        /* Khu vực sân khấu chính */
+        .stage {
+            width: 94%;
+            max-width: 450px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.88);
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-title {
+            text-align: center;
+            color: #ff477e;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding-bottom: 12px;
+            border-bottom: 2px dashed #ffc2d1;
+        }
+
+        /* Khung hội thoại */
+        .chat-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+        }
+        .bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            line-height: 1.45;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+        .bubble.left {
+            align-self: flex-start;
+            background: #fff0f3;
+            color: #590d22;
+            border-bottom-left-radius: 4px;
+            border: 1px solid #ffb3c1;
+        }
+        .bubble.right {
+            align-self: flex-end;
+            background: #ff477e;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Khu vực 2 bé Chibi */
+        .chibi-arena {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 10px 10px 0;
+            height: 145px;
+        }
+        .chibi-char {
+            width: 135px;
+            height: 130px;
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .chibi-char.talking {
+            animation: chibiTalk 0.4s infinite alternate;
+        }
+        .char-name {
+            font-size: 0.78rem;
+            font-weight: bold;
+            color: #ff477e;
+            margin-top: 4px;
+            background: #ffe5ec;
+            padding: 3px 10px;
+            border-radius: 12px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.7) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes chibiTalk {
+            from { transform: translateY(0) scale(1); }
+            to { transform: translateY(-10px) scale(1.06); }
+        }
+
+        canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 20;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Màn hình chờ -->
+    <div id="intro-screen">
+        <h2>💌 Gửi Gia Hân (Hân Béo)!</h2>
+        <p>Khánh có một bất ngờ nhỏ dành cho bà nè...</p>
+        <button class="btn-open" onclick="startShow()">🎁 Bấm để mở thiệp</button>
+    </div>
+
+    <!-- Sân khấu chính -->
+    <div class="stage">
+        <div class="header-title">🎂 HAPPY BIRTHDAY GIA HÂN 🎉</div>
+        
+        <div class="chat-box" id="chat-box"></div>
+
+        <!-- 2 Nhân vật Chibi vẽ bằng SVG -->
+        <div class="chibi-arena">
+            <!-- Chibi Trái: Khánh -->
+            <div class="chibi-char" id="chibi-left">
+                <svg viewBox="0 0 120 120" width="95" height="95">
+                    <!-- Tai mèo -->
+                    <polygon points="25,45 15,15 48,28" fill="#3d405b"/>
+                    <polygon points="95,45 105,15 72,28" fill="#3d405b"/>
+                    <!-- Đầu -->
+                    <circle cx="60" cy="65" r="42" fill="#ffe5d9"/>
+                    <!-- Tóc nam -->
+                    <path d="M18,60 Q35,18 60,32 Q85,18 102,60 Q80,40 60,46 Q40,40 18,60 Z" fill="#3d405b"/>
+                    <!-- Mắt -->
+                    <circle cx="43" cy="68" r="5" fill="#2b2d42"/>
+                    <circle cx="45" cy="66" r="1.5" fill="#fff"/>
+                    <circle cx="77" cy="68" r="5" fill="#2b2d42"/>
+                    <circle cx="79" cy="66" r="1.5" fill="#fff"/>
+                    <!-- Má hồng -->
+                    <ellipse cx="33" cy="76" rx="6" ry="3.5" fill="#ff8fa3" opacity="0.7"/>
+                    <ellipse cx="87" cy="76" rx="6" ry="3.5" fill="#ff8fa3" opacity="0.7"/>
+                    <!-- Miệng cười -->
+                    <path d="M53,78 Q60,86 67,78" stroke="#ff477e" stroke-width="3" fill="none" stroke-linecap="round"/>
+                </svg>
+                <span class="char-name">Khánh ✨</span>
+            </div>
+
+            <!-- Chibi Phải: Gia Hân (Hân Béo) -->
+            <div class="chibi-char" id="chibi-right">
+                <svg viewBox="0 0 120 120" width="95" height="95">
+                    <!-- Mũ sinh nhật -->
+                    <polygon points="60,2 42,32 78,32" fill="#ffbe0b"/>
+                    <circle cx="60" cy="4" r="5" fill="#ff006e"/>
+                    <!-- Đầu -->
+                    <circle cx="60" cy="68" r="40" fill="#ffe5d9"/>
+                    <!-- Tóc -->
+                    <path d="M20,65 Q30,25 60,30 Q90,25 100,65 Q85,45 60,45 Q35,45 20,65 Z" fill="#5c3a21"/>
+                    <!-- Mắt híp vui vẻ -->
+                    <path d="M37,68 Q43,61 49,68" stroke="#2b2d42" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                    <path d="M71,68 Q77,61 83,68" stroke="#2b2d42" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                    <!-- Má hồng phúng phính -->
+                    <ellipse cx="33" cy="77" rx="7" ry="4" fill="#ff758f" opacity="0.8"/>
+                    <ellipse cx="87" cy="77" rx="7" ry="4" fill="#ff758f" opacity="0.8"/>
+                    <!-- Miệng cười lớn -->
+                    <path d="M52,78 Q60,88 68,78 Z" fill="#ff477e"/>
+                </svg>
+                <span class="char-name">Gia Hân (Hân Béo) 👑</span>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="confetti"></canvas>
+
+    <script>
+        // 1. KỊCH BẢN ĐỐI ĐÁP GIỮA KHÁNH VÀ GIA HÂN (HÂN BÉO)
+        const script = [
+            { side: 'left', text: 'Ê Hân Béo! Hôm nay là ngày gì nhớ hông? 👀', delay: 800 },
+            { side: 'right', text: 'Ủa ngày gì ta? Hôm nay ăn gì tui còn chưa nghĩ ra nữa nè Khánh 😂', delay: 2300 },
+            { side: 'left', text: 'Trời ơi, nay là sinh nhật của công chúa Gia Hân chứ ngày gì nữa! 🎉🎂', delay: 2500 },
+            { side: 'right', text: 'Á à nhớ ra rồi nha! Tưởng Khánh quên sinh nhật tui luôn rồi chớ 🥰', delay: 2500 },
+            { side: 'left', text: 'Sao mà quên được! Tuổi mới chúc Hân Béo luôn xinh đẹp, ăn ngon ngủ kỹ mà vẫn mi nhon nha 💸✨', delay: 2900 },
+            { side: 'left', text: 'Chúc bà luôn vui vẻ, rạng rỡ, gặp thật nhiều may mắn và mọi điều ước đều thành hiện thực! 🥂💖', delay: 2900 },
+            { side: 'right', text: 'Cảm ơn Khánh nhiều nha! Mà chúc suông vậy thôi hả, quà đâu mau đưa ra đây 🎁😆', delay: 2600 },
+            { side: 'left', text: 'Cái thiệp xịn sò này là cả tấm lòng vàng ngọc của tui rồi đó! Happy Birthday Gia Hân! 🥳🎉', delay: 2600 }
+        ];
+
+        // 2. TỰ TẠO NHẠC HAPPY BIRTHDAY BẰNG CODE (WEB AUDIO API)
+        function playBirthdaySong() {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            const ctx = new AudioContext();
+
+            const notes = {
+                'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23,
+                'G4': 392.00, 'A4': 440.00, 'Bb4': 466.16, 'C5': 523.25
+            };
+
+            const melody = [
+                ['C4', 0.3], ['C4', 0.3], ['D4', 0.6], ['C4', 0.6], ['F4', 0.6], ['E4', 1.1],
+                ['C4', 0.3], ['C4', 0.3], ['D4', 0.6], ['C4', 0.6], ['G4', 0.6], ['F4', 1.1],
+                ['C4', 0.3], ['C4', 0.3], ['C5', 0.6], ['A4', 0.6], ['F4', 0.6], ['E4', 0.6], ['D4', 1.1],
+                ['Bb4', 0.3], ['Bb4', 0.3], ['A4', 0.6], ['F4', 0.6], ['G4', 0.6], ['F4', 1.3]
+            ];
+
+            let currentTime = ctx.currentTime + 0.2;
+
+            melody.forEach(([note, duration]) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(notes[note], currentTime);
+
+                gain.gain.setValueAtTime(0.25, currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(currentTime);
+                osc.stop(currentTime + duration);
+
+                currentTime += duration + 0.05;
+            });
+
+            setTimeout(playBirthdaySong, 16500);
+        }
+
+        // 3. CHẠY HỘI THOẠI & HIỆU ỨNG CHIBI NHÚN NHẢY
+        async function startShow() {
+            document.getElementById('intro-screen').style.display = 'none';
+            playBirthdaySong();
+            startConfetti();
+
+            const chatBox = document.getElementById('chat-box');
+            const chibiLeft = document.getElementById('chibi-left');
+            const chibiRight = document.getElementById('chibi-right');
+
+            for (let line of script) {
+                await new Promise(r => setTimeout(r, line.delay));
+
+                const bubble = document.createElement('div');
+                bubble.className = `bubble ${line.side}`;
+                bubble.innerText = line.text;
+                chatBox.appendChild(bubble);
+                chatBox.scrollTop = chatBox.scrollHeight;
+
+                chibiLeft.classList.remove('talking');
+                chibiRight.classList.remove('talking');
+                if (line.side === 'left') {
+                    chibiLeft.classList.add('talking');
+                } else {
+                    chibiRight.classList.add('talking');
+                }
+            }
+
+            setTimeout(() => {
+                chibiLeft.classList.add('talking');
+                chibiRight.classList.add('talking');
+            }, 1500);
+        }
+
+        // 4. HIỆU ỨNG PHÁO GIẤY RƠI
+        function startConfetti() {
+            const canvas = document.getElementById('confetti');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const pieces = Array.from({ length: 65 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                size: Math.random() * 8 + 4,
+                color: ['#ff477e', '#ffbe0b', '#3a86ff', '#8338ec', '#06d6a0'][Math.floor(Math.random() * 5)],
+                speed: Math.random() * 2.5 + 1.5,
+                angle: Math.random() * 360
+            }));
+
+            function update() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.speed;
+                    p.angle += 2;
+                    if (p.y > canvas.height) p.y = -10;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size / 2);
+                    ctx.restore();
+                });
+                requestAnimationFrame(update);
+            }
+            update();
+        }
+    </script>
+</body>
+</html>
